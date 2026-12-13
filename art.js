@@ -74,5 +74,5 @@
       </g>`, "project-art notebook-art");
   }
 
-  window.illustrations = {mechanism, gamepad, video, notebook};
+  globalThis.illustrations = {mechanism, gamepad, video, notebook};
 })();

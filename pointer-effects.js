@@ -96,7 +96,7 @@
       card.style.setProperty("--pointer-y",(y-rect.top)+"px");
       card.classList.add("pointer-lit");
     }
-    const light=Boolean(hit?.closest(".entrance.tools,.launch"));
+    const light=Boolean(hit?.closest(".entrance.available,.launch,.quick-link:hover"));
     halo.style.transform=`translate3d(${x}px,${y}px,0)`;
     halo.classList.add("visible");
     halo.classList.toggle("on-link",Boolean(hit?.closest("a,button")));
@@ -117,7 +117,7 @@
   window.addEventListener("pointermove",move,{passive:true});
   window.addEventListener("pointerdown",event=>{
     if (!motion.matches || event.pointerType==="touch" || !event.isPrimary || event.button!==0) {clear();return;}
-    const light=Boolean(event.target.closest?.(".entrance.tools,.launch"));
+    const light=Boolean(event.target.closest?.(".entrance.available,.launch,.quick-link:hover"));
     for(let i=0;i<12;i++) spark(event.clientX,event.clientY,true,light);
     schedule();
   },{passive:true});

@@ -4,7 +4,6 @@
   const gl = canvas.getContext("webgl", {alpha:true,antialias:true,depth:true});
   const ctx = gl ? null : canvas.getContext("2d");
   if (!gl && !ctx) {
-    canvas.parentElement.classList.add("failed");
     canvas.tabIndex = -1;
     return;
   }
@@ -285,7 +284,7 @@
   }
   let draw=gl ? prepareWebGL() : drawCanvas;
   if (gl) {
-    canvas.addEventListener("webglcontextlost",event=>event.preventDefault());
+    canvas.addEventListener("webglcontextlost",event=>{event.preventDefault();canvas.parentElement.classList.remove("drawn");});
     canvas.addEventListener("webglcontextrestored",()=>{draw=prepareWebGL();scheduleDraw()});
   }
   let frame=0, previousTime=0;
@@ -300,6 +299,7 @@
       headTilt+=(goalTilt-headTilt)*blend;
       updateHeadPose();
       draw();
+      canvas.parentElement.classList.add("drawn");
       if (Math.abs(goalYaw-headYaw)+Math.abs(goalTilt-headTilt)>.001) scheduleDraw();
       else previousTime=0;
     });
