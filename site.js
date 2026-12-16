@@ -2,9 +2,10 @@
 function renderPage(page, { profile, projects, empty, descriptions }, art) {
   const prefix = page === "home" ? "./" : "../";
   const path = key => key === "home" ? prefix + "index.html" : prefix + key + "/index.html";
+  const available = key => projects[key].filter(project => liveUrl(project.url)).length;
   const categories = {
-    tools: { label: "工具", english: "Tools", image: art.mechanism },
-    games: { label: "小游戏", english: "Arcade", image: art.gamepad }
+    tools: { label: "工具", english: "Tools", image: art.mechanism, count: available("tools") },
+    games: { label: "小游戏", english: "Arcade", image: art.gamepad, count: available("games") }
   };
   const escape = value => String(value).replace(/[&<>"']/g, c =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -17,8 +18,12 @@ function renderPage(page, { profile, projects, empty, descriptions }, art) {
   const siteTitle = profile.headline.join("");
   const title = page === "home" ? siteTitle : categories[page].label + " · " + siteTitle;
   function header() {
-    const nav = [["home", "首页"], ["tools", "工具"], ["games", "小游戏"]].map(([key, label]) =>
-      `<a href="${path(key)}" ${page === key ? 'aria-current="page"' : ""}>${label}</a>`).join("");
+    const nav = ["home", "tools", "games"].map(key => {
+      const label = key === "home" ? "首页" : categories[key].label;
+      const status = key !== "home" && !categories[key].count
+        ? ' <span class="nav-status">筹备中</span>' : "";
+      return `<a href="${path(key)}"${page === key ? ' aria-current="page"' : ""}>${label}${status}</a>`;
+    }).join("");
     return `<header><div class="wrap head-row">
       <a class="brand" href="${path("home")}" aria-label="${escape(siteTitle)}首页"><img src="${prefix}assets/pigeon.svg" width="37" height="37" alt="">
       <span>${name}</span></a><nav aria-label="主导航">${nav}</nav>
@@ -46,7 +51,7 @@ function renderPage(page, { profile, projects, empty, descriptions }, art) {
   }
   function entrance(key) {
     const item = categories[key];
-    const count = projects[key].filter(p => liveUrl(p.url)).length;
+    const count = item.count;
     return `<a class="entrance ${key} ${count ? "available" : "upcoming"}" href="${path(key)}">
       <div class="entrance-copy"><p class="code-label" lang="en">${item.english}<span aria-hidden="true"></span></p>
       <h3>${item.label}</h3><p class="entrance-desc">${count ? count + " 个可用" : "筹备中"}</p></div>
@@ -58,7 +63,6 @@ function renderPage(page, { profile, projects, empty, descriptions }, art) {
     const down = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4v15m-6-6 6 6 6-6"/></svg>';
     return `<main id="content" tabindex="-1">
       <div class="story" id="cover">
-        <div class="title-layer" aria-hidden="true"><div class="moving-title headline">${headline}</div></div>
         <section class="screen cover" aria-labelledby="cover-title">
           <div class="cover-map" aria-hidden="true"><i></i><i></i></div>
           <div class="map-edition wrap" aria-hidden="true"><span>PIGEON <b>/</b> CLIMBING BASE</span><span>01 <b>/</b> 03</span></div>
@@ -114,11 +118,12 @@ function renderPage(page, { profile, projects, empty, descriptions }, art) {
   function listing() {
     const section = categories[page];
     const entries = projects[page];
+    const alternatives = page === "games" && !section.count ? shortcuts() : "";
     return `<main id="content" tabindex="-1" class="wrap listing ${page}-list">
       <a class="back" href="${path("home")}#works">${arrow} 返回作品目录</a>
       <div class="list-heading"><div><span class="list-code" lang="en">${section.english}</span><h1>${section.label}<i class="name-period" aria-hidden="true"></i></h1></div>${cross}</div>
-      ${entries.length ? `<div class="projects">${entries.map(projectCard).join("")}</div>` :
-        `<div class="empty ${page}">${section.image()}<p>${escape(empty[page])}</p></div>`}
+      ${entries.length ? `<div class="projects">${entries.map(projectCard).join("")}</div>${alternatives}` :
+        `<div class="empty ${page}">${section.image()}<p>${escape(empty[page])}</p>${alternatives}</div>`}
     </main>`;
   }
   const html = header() + (page === "home" ? home() : listing()) + footer();
